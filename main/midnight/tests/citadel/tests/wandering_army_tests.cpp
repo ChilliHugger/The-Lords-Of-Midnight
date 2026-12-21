@@ -219,3 +219,59 @@ SCENARIO("A wandering army brings battle only where someone stands against it")
         }
     }
 }
+
+SCENARIO("A lord of the Dark Fey stands with Boroth's host when it is fought, and fights for it")
+{
+    TMEStep::NewStory();
+
+    auto army = AWanderingArmy();
+    REQUIRE( army != nullptr );
+    auto here = army->Location();
+    auto fey = GetCharacter("CH_YRGRETH");
+    fey->Location(here);
+    fey->battleloc = nowhere;
+    fey->battleslew = 0;
+    auto lord = GetCharacter("CH_CORLETH");
+    lord->Flags().Reset(cf_dungeon);
+
+    WHEN("no one stands against the host")
+    {
+        tme::mx->battle->ProcessLocation(here);
+
+        THEN("he is no reason for a battle")
+        {
+            REQUIRE( fey->battleloc == nowhere );
+            REQUIRE_FALSE( fey->IsInBattle() );
+        }
+    }
+
+    WHEN("your lord stands against it with no men of his own")
+    {
+        lord->Location(here);
+        lord->warriors.Total(0);
+        lord->riders.Total(0);
+        tme::mx->battle->ProcessLocation(here);
+
+        THEN("he fights, and does not turn on the host for want of yours")
+        {
+            REQUIRE( fey->IsInBattle() );
+            REQUIRE( fey->battleslew == 0 );
+        }
+    }
+
+    WHEN("your lord's army cuts the host down")
+    {
+        army->Total(5);
+        fey->warriors.Total(0);
+        lord->Location(here);
+        lord->warriors.Total(3000);
+        tme::mx->battle->ProcessLocation(here);
+
+        THEN("your lord has won, and he has lost: fled the field, or fallen")
+        {
+            REQUIRE( lord->Flags().Is(cf_wonbattle) );
+            REQUIRE_FALSE( fey->Flags().Is(cf_wonbattle) );
+            REQUIRE( ( fey->IsDead() || fey->Location() != here ) );
+        }
+    }
+}

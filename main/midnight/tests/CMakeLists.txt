@@ -26,7 +26,7 @@ if(TESTS)
   list(APPEND GAME_HEADER
     ${HDR}
     ${HDR_APP}
-    ${HDR_TESTS}
+    ${HDR_TESTS_TESTS}
     ${HDR_STEPS}
     ${HDR_MOCKS}
   )
@@ -34,7 +34,7 @@ if(TESTS)
   list(APPEND GAME_SOURCE
     ${SRC}
     ${SRC_APP}
-    ${SRC_TESTS}
+    ${SRC_TESTS_TESTS}
     ${SRC_STEPS}
     ${SRC_MOCKS}
   )

@@ -566,12 +566,12 @@ SCENARIO("Only one siege is fought in a night: the other besieger waits")
     {
         TMEStep::NightFalls();
 
-        THEN("one keep is besieged and taken, and the other's garrison is untouched")
+        THEN("one keep is besieged and taken, and the other's garrison is untouched but for the night's new soldiers")
         {
             auto taken = ( ceremelth->Allegiance() == RA_FREE ) + ( cerevere->Allegiance() == RA_FREE );
             REQUIRE( taken == 1 );
             auto untouched = ceremelth->Allegiance() == RA_FREE ? cerevere : ceremelth;
-            REQUIRE( untouched->TotalTroops() == before[untouched] );
+            REQUIRE( untouched->TotalTroops() == before[untouched] + untouched->Respawn() );
         }
 
         AND_WHEN("the next night passes")

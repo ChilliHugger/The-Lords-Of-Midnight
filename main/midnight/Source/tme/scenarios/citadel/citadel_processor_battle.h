@@ -35,6 +35,8 @@ namespace tme {
         virtual bool TakesPart ( const mxcharacter* character ) const override;
 
         virtual void PrepareArmies() override;
+        virtual bool MakeFriendOrFoeList ( const mxcharacter* character = nullptr ) override;
+        virtual void UpdateCharacters () override;
         virtual void UpdateStrongholdArmy ( mxarmy* army ) override;
         virtual mxcharacter* Liberator() const override;
 

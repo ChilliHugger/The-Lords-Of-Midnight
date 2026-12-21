@@ -183,3 +183,18 @@ SCENARIO("An artefact is exported with its type and power")
         }
     }
 }
+
+SCENARIO("No weapon starts at sea: Swiftwing lies on land at 241,10, where 1995 left it")
+{
+    TMEStep::NewStory();
+
+    for ( auto name : { "OB_STORMBLADE", "OB_BLOODBRINGER", "OB_WIDOWMAKER", "OB_ARANATH",
+                        "OB_PERSUADER", "OB_SKULLCRUSHER", "OB_SWIFTWING" } ) {
+        INFO( name );
+        auto terrain = tme::mx->gamemap->GetAt(GetObject(name)->Location()).terrain;
+        REQUIRE( terrain != TN_SEA );
+        REQUIRE( terrain != TN_BAY );
+    }
+
+    REQUIRE( GetObject("OB_SWIFTWING")->Location() == mxgridref(241, 10) );
+}

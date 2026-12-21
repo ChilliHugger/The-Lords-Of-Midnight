@@ -113,7 +113,7 @@ MXRESULT lom_x::Register ( mxengine* midnightx )
     mx->mapregenerator = new lom_map_regenerator;
     mx->battle = new lom_battle;
     mx->gameover = new lom_gameover;
-    mx->entityfactory = new mxentityfactory;
+    mx->entityfactory = new lom_entityfactory;
     
     if(lom_scenario != nullptr) {
         mx->scenario = lom_scenario ;

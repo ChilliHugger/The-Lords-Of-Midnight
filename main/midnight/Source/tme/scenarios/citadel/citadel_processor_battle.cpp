@@ -33,7 +33,7 @@ bool citadel_battle::HasDefenders() const
     }
 
     for ( auto character : info->objCharacters ) {
-        if ( TakesPart(character) )
+        if ( character->Race() != RA_ENEMY && TakesPart(character) )
             return true;
     }
 
@@ -48,7 +48,38 @@ bool citadel_battle::TakesPart ( const mxarmy* army ) const
 
 bool citadel_battle::TakesPart ( const mxcharacter* character ) const
 {
+    if ( character->Race() == RA_ENEMY )
+        return character->mxcharacter::TakesPartInBattle() && !character->IsPrisoner() && !character->IsInDungeon();
     return character->TakesPartInBattle();
+}
+
+bool citadel_battle::MakeFriendOrFoeList ( const mxcharacter* character )
+{
+    auto both = lom_battle::MakeFriendOrFoeList(character);
+    if ( character != nullptr && character->Race() == RA_ENEMY )
+        std::swap(friends, foes);
+    return both;
+}
+
+void citadel_battle::UpdateCharacters ()
+{
+    for ( auto character : info->objCharacters ) {
+        CONTINUE_IF( !TakesPart(character) );
+        CharacterLosesEnergy(character);
+
+        auto result = status;
+        if ( character->Race() == RA_ENEMY && status == BA_FRIEND )
+            result = BA_FOE;
+        else if ( character->Race() == RA_ENEMY && status == BA_FOE )
+            result = BA_FRIEND;
+
+        if ( result == BA_CONTINUES )
+            CharacterContinuesBattle(character);
+        else if ( result == BA_FRIEND )
+            CharacterWinsBattle(character);
+        else if ( result == BA_FOE )
+            CharacterLosesBattle(character);
+    }
 }
 
 static u32 Walls ( const mxarmy* army )
@@ -76,7 +107,7 @@ mxcharacter* citadel_battle::Liberator() const
 {
     mxcharacter* lord = nullptr;
     for ( auto character : info->objCharacters ) {
-        CONTINUE_IF( !TakesPart(character) );
+        CONTINUE_IF( !TakesPart(character) || character->Race() == RA_ENEMY );
         if ( character->IsRecruited() )
             return lom_battle::Liberator();
         if ( lord == nullptr )

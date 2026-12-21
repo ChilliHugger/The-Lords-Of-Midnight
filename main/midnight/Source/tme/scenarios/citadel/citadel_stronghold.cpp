@@ -30,6 +30,12 @@ void citadel_stronghold::MakeChangeSides ( mxrace_t newrace, mxcharacter* newocc
 {
     if ( newoccupier == nullptr || newoccupier->IsRecruited() || newoccupier->Race() == RA_ENEMY ) {
         mxstronghold::MakeChangeSides(newrace, newoccupier);
+        if ( newoccupier != nullptr && newoccupier->IsRecruited() && OccupyingRace() != RA_FREE ) {
+            occupyingrace = RA_FREE;
+            totaltroops = mx->RaceById(RA_FREE)->StrongholdStartups();
+            occupier = newoccupier;
+            CheckForZero();
+        }
         return;
     }
 
@@ -45,6 +51,11 @@ bool citadel_stronghold::CanCharacterRecruitOrPost ( const mxcharacter* characte
     auto lord = static_cast<const citadel_character*>(character);
 
     if ( lord != nullptr && lord->WeaponPower() == OP_PERSUASION && !IsEnemy() )
+        return true;
+
+    auto luxor = CITADEL_SCENARIO(luxor);
+    if ( lord != nullptr && lord->Race() == RA_MORKIN && OccupyingRace() == RA_FREE
+         && luxor != nullptr && ( !luxor->IsPrisoner() || luxor->IsDead() ) )
         return true;
 
     return mxstronghold::CanCharacterRecruitOrPost(character);
@@ -78,9 +89,7 @@ void citadel_stronghold::Conquer ( mxcharacter* lord )
 
 void citadel_stronghold::Gather ()
 {
-    auto side = Allegiance();
-    if ( side == RA_FREE || side == RA_ENEMY )
-        Add(OccupyingRace(), Type(), Respawn());
+    Add(OccupyingRace(), Type(), Respawn());
 }
 
 u32 citadel_stronghold::DefenceMultiplier() const
