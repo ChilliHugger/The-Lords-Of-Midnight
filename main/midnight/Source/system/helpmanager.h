@@ -16,7 +16,7 @@
 #include <unordered_map>
 #include <vector>
 
-constexpr int HELP_VERSION = 2;
+constexpr int HELP_VERSION = 3;
 
 
 enum HELPFLAGS

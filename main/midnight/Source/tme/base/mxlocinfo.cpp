@@ -101,7 +101,7 @@ namespace tme {
             
             looking = dir;
             loc_lookingat = mx->scenario->FindLookingTowards( location, looking );
-            loc_infront = location + looking ;
+            loc_infront = mx->scenario->SquareAhead( location, looking );
 
             // now check the location in front
             infront.reset( new mxlocinfo(loc_infront,owner,sel_flags) );

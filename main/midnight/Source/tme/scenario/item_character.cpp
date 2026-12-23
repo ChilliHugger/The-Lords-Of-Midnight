@@ -657,7 +657,7 @@ namespace tme {
                 mx->gamemap->SetLocationVisited(location, TRUE);
             
             // and move us there
-            location = location + Looking();
+            location = mx->scenario->SquareAhead( location, Looking() );
 
             // set the new current location to visited
             if ( seen )

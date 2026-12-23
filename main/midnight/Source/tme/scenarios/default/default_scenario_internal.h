@@ -64,6 +64,7 @@ namespace tme {
             virtual void DeadCharactersDropObjects( void );
             
             virtual mxgridref FindLookingTowards( mxgridref loc, mxdir_t dir );
+            virtual mxgridref SquareAhead( mxgridref loc, mxdir_t dir ) const { return loc + dir; }
 
             virtual void ResetMapArmies ( void );
             virtual void SetMapArmies ( void );

@@ -275,9 +275,9 @@ using namespace chilli::types;
             TN_RIVER            =    49,
             TN_MARSH            =    50,
             TN_LAKE3            =    51,
-            TN_UNUSED_52        =    52,
-            TN_UNUSED_53        =    53,
-            TN_UNUSED_54        =    54,
+            TN_FOOTHILLS_MOUNTAIN =  52,
+            TN_HILLS_CRAGGY     =    53,
+            TN_FOOTHILLS_HILLS  =    54,
             TN_MIST             =    55,
             TN_DOCK             =    56,
 
@@ -1275,6 +1275,7 @@ namespace tme {
         void operator += ( mxdir_t dir )                        { AddDirection(dir); }
         mxdir_t DirFromHere ( const mxgridref& loc ) const;
         bool IsNear ( const mxgridref& loc ) const;
+        s32 SquaresBetween ( const mxgridref& loc ) const;
   
         static s32 DirectionLookTable[];
         

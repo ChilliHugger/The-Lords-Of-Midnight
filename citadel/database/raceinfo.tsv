@@ -10,7 +10,7 @@ Version	Id	Symbol	Flags	Name	Default Soldiers Name	Success	Initial Movement	Diag
 7	8	RA_DRAGON		Dragon	Dragonguard	0	1	0	2	1	9	100	0	0	0	0	
 7	9	RA_TROLL		Troll	Trolls	0	0	0	0	0	9	100	0	0	0	0	
 7	10	RA_MIDWINTER		Midwinter		0	2	1	2	255	9	0	0	0	0	0	
-7	11	RA_MOONPRINCE		Moonprince	Moonguard	0	6	2	3	0	9	250	2	6	1	2	
+7	11	RA_MOONPRINCE		Moonprince	Moonguard	0	2	1	2	255	9	250	2	6	1	2	
 7	12	RA_BARBARIAN		Barbarians		0	8	2	5	0	9	100	2	6	2	4	
 7	13	RA_ICELORD		Icelords	Iceguard	0	5	2	3	0	9	200	0	0	1	2	
 7	14	RA_GIANT		Giants		0	5	2	5	0	9	100	2	6	2	2	

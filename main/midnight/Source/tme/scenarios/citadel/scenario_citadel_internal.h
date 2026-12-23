@@ -67,6 +67,9 @@ namespace tme {
 
         virtual mxcharacter* BadGuy() const override;
         virtual bool isTerrainImpassable ( mxterrain_t terrain, const mxitem* target ) const override;
+        bool isDeepWater ( mxterrain_t terrain ) const;
+        virtual mxgridref FindLookingTowards ( mxgridref loc, mxdir_t dir ) override;
+        virtual mxgridref SquareAhead ( mxgridref loc, mxdir_t dir ) const override;      // a ferry's far dock, or the next square
         virtual u32 TerrainMovementModifier ( mxrace_t race, mxterrain_t terrain ) const override;
         virtual void NightStart ( void ) override;
         virtual void NightStop ( void ) override;
@@ -115,6 +118,7 @@ namespace tme {
         void MusterTheFree ();
         void Scout ();
 
+        static constexpr s32 FERRY_RANGE = 8;       // squares of water
         static constexpr u32 SCOUTING = 3;
         static constexpr u32 FREE_MUSTER = 5000;    // warriors of the Free who gather at Corelay for Luxor
 

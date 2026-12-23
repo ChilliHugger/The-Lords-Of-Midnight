@@ -294,7 +294,10 @@
     <terrain id="TN_RIVER"          file=""                  mapcell="192" mapdensity="true"/>
     <terrain id="TN_MARSH"          file=""                  mapcell="48" />
     <terrain id="TN_LAKE3"          file="t_lake0"           mapcell="192" mapdensity="true"/>
-    <terrain id="TN_DOCK"           file=""                  mapcell="48" />
+    <terrain id="TN_FOOTHILLS_MOUNTAIN" file="t_downs0"      mapcell="136" mapdensity="true"/>
+    <terrain id="TN_HILLS_CRAGGY"   file="t_hills2"          mapcell="136" mapdensity="true"/>
+    <terrain id="TN_FOOTHILLS_HILLS" file="t_hills2"         mapcell="136" mapdensity="true"/>
+    <terrain id="TN_DOCK"           file="t_dock0"           mapcell="50" />
     <terrain id="TN_CASTLE"         file="t_keep0"           mapcell="17" />
     
   </terrain>

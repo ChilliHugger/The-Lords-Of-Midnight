@@ -115,6 +115,7 @@ protected:
     void startInactivity();
     void stopInactivity();
     void showInactivityHelp();
+    bool isPlains( mxterrain_t terrain ) const;
     
     void delayedSave();
 
