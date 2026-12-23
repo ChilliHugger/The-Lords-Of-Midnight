@@ -1019,6 +1019,7 @@ bool panel_map_detailed::isOpenTerrain( mxterrain_t terrain ) const
         case TN_FOREST: case TN_FOREST2: case TN_FOREST3: case TN_TREES:
         case TN_MOUNTAIN: case TN_MOUNTAIN2: case TN_MOUNTAIN3: case TN_ICY_MOUNTAIN:
         case TN_DOWNS: case TN_DOWNS3: case TN_HILLS: case TN_HILLS3: case TN_FOOTHILLS:
+        case TN_FOOTHILLS_MOUNTAIN: case TN_HILLS_CRAGGY: case TN_FOOTHILLS_HILLS:
         case TN_FROZENWASTE: case TN_ICYWASTE:
             return true;
         default:

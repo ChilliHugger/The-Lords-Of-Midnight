@@ -142,9 +142,9 @@ SCENARIO("Only the keeps his host can reach are fought over")
         REQUIRE( Citadel()->IsFoughtOver(Keep("SH_CASTLE_MARALAN")) );
     }
 
-    THEN("the Isle of Arungor is not: no army can march to it")
+    THEN("the Isle of Arungor is: his host can take the ferry")
     {
-        REQUIRE( !Citadel()->IsFoughtOver(Keep("SH_CITADEL_ASHNAR")) );
+        REQUIRE( Citadel()->IsFoughtOver(Keep("SH_CITADEL_ASHNAR")) );
     }
 
     THEN("Immiel is not: Boroth dares not assail the Golden Fey")
@@ -187,7 +187,8 @@ SCENARIO("A regiment walks the cheapest way round, every step costing what march
     AND_THEN("a target it cannot reach is left to the old steering")
     {
         mxgridref step;
-        REQUIRE( !Citadel()->RegimentStep(regiment, Keep("SH_CITADEL_ASHNAR")->Location(), step) );
+        REQUIRE( tme::mx->gamemap->GetAt(mxgridref(72,200)).terrain == TN_LAKE3 );
+        REQUIRE( !Citadel()->RegimentStep(regiment, mxgridref(72,200), step) );
     }
 }
 

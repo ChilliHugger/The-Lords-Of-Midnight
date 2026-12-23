@@ -33,7 +33,7 @@ enum helpid_t {
     
 #if defined(_CITADEL_)
     // The Citadel reuses the shared terrain codes 16..31 and adds its own at
-    // 33..51. Terrain help is looked up as (1 + terrain code), so every code
+    // 33..56. Terrain help is looked up as (1 + terrain code), so every code
     // needs an id here, in order and without gaps.
     HELP_TN_PLAINS2,
     HELP_TN_MOUNTAIN2,
@@ -71,6 +71,11 @@ enum helpid_t {
     HELP_TN_RIVER,
     HELP_TN_MARSH,
     HELP_TN_LAKE3,
+    HELP_TN_FOOTHILLS_MOUNTAIN,
+    HELP_TN_HILLS_CRAGGY,
+    HELP_TN_FOOTHILLS_HILLS,
+    HELP_TN_MIST,
+    HELP_TN_DOCK,
 #endif
 
 #if defined(_DDR_)

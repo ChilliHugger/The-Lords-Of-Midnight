@@ -280,6 +280,41 @@ const helpitem_t help_messages[] = {
         "\tDeep still water. Glimormir is the greatest of the lakes."
     }
     ,
+    {
+        HELP_TN_FOOTHILLS_MOUNTAIN,
+        hf_none,
+        "FOOTHILLS\n\n"
+        "\tThe high slopes where the passes climb into the mountains."
+    }
+    ,
+    {
+        HELP_TN_HILLS_CRAGGY,
+        hf_none,
+        "CRAGGY HILLS\n\n"
+        "\tSteep and stony hills below the high peaks."
+    }
+    ,
+    {
+        HELP_TN_FOOTHILLS_HILLS,
+        hf_none,
+        "HILLS\n\n"
+        "\tLow hills, rising from the foothills."
+    }
+    ,
+    {
+        HELP_TN_MIST,
+        hf_none,
+        "MIST\n\n"
+        "\tThe Mists of Oblivion ring the Bloodmarch. There is no way through them."
+    }
+    ,
+    {
+        HELP_TN_DOCK,
+        hf_none,
+        "DOCK\n\n"
+        "\tA landing stage at the water's edge. Where another dock faces it across the water, a ferry will carry a lord over. Stand on the dock, look across to the other and move forward. The crossing takes time."
+    }
+    ,
     { HELP_TN_TUNNEL, hf_ignore, nullptr }
     ,
     { HELP_SMALL_TUNNEL, hf_ignore, nullptr }

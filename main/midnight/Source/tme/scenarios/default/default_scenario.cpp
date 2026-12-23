@@ -288,7 +288,11 @@ namespace tme {
                     
                 case TN_HILLS3:
                 case TN_DOWNS:
+                case TN_DOWNS3:
                 case TN_FOOTHILLS:
+                case TN_FOOTHILLS_MOUNTAIN:
+                case TN_HILLS_CRAGGY:
+                case TN_FOOTHILLS_HILLS:
                     return TN_HILLS;
                     
                 case TN_STONES:

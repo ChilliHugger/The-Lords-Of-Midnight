@@ -50,6 +50,29 @@
                 <key>verticesUV</key>
                 <string>21 878 56 877 49 907 52 955 50 970 22 976 25 980 60 979 67 967 68 872 74 872 77 880 101 882 117 880 166 880 166 893 154 909 180 907 181 879 208 889 219 891 248 891 263 889 297 888 298 875 308 881 367 881 411 895 411 917 406 948 373 954 348 946 334 946 331 967 309 969 315 972 346 972 360 980 392 980 402 983 418 983 425 994 425 1022 3 1022 2 993 13 977 13 872 20 872 220 957 216 970 203 973 212 980 219 979 226 972 249 970 247 924 213 923 78 972 112 971 113 951 77 949 259 972 290 972 293 968 260 962</string>
             </dict>
+            <key>t_dock0</key>
+            <dict>
+                <key>aliases</key>
+                <array/>
+                <key>anchor</key>
+                <string>{0.5,0}</string>
+                <key>spriteOffset</key>
+                <string>{0,0}</string>
+                <key>spriteSize</key>
+                <string>{410,75}</string>
+                <key>spriteSourceSize</key>
+                <string>{410,75}</string>
+                <key>textureRect</key>
+                <string>{{344,404},{410,75}}</string>
+                <key>textureRotated</key>
+                <false/>
+                <key>triangles</key>
+                <string>1 2 3 0 1 3</string>
+                <key>vertices</key>
+                <string>410 75 0 75 0 0 410 0</string>
+                <key>verticesUV</key>
+                <string>754 479 344 479 344 404 754 404</string>
+            </dict>
             <key>t_henge0</key>
             <dict>
                 <key>aliases</key>

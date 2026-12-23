@@ -146,6 +146,10 @@ bool helpmanager::Load ( storyid_t id )
         int key;
         for ( u32 ii=0; ii<count; ii++ ) {
             ar >> key;
+#if defined(_CITADEL_)
+            if ( version < 3 && key > HELP_TN_LAKE3 )
+                key += HELP_TN_DOCK - HELP_TN_LAKE3;
+#endif
             Shown((helpid_t)key);
         }
     } else{

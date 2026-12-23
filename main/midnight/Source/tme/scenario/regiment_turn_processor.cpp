@@ -174,6 +174,8 @@ namespace tme {
         // check for max out
         movement = std::min<int>( movement, (s32)rinfo->MovementMax() );
         
+        movement += regiment->Location().SquaresBetween(targetlocation);
+        
         s32 temp = turns;
         temp -= movement;
         turns = std::max<int>(0,temp);

@@ -184,7 +184,7 @@ SCENARIO("An artefact is exported with its type and power")
     }
 }
 
-SCENARIO("No weapon starts at sea: Swiftwing lies on land at 241,10, where 1995 left it")
+SCENARIO("No weapon starts in the water: Swiftwing lies on land at 241,10, where 1995 left it")
 {
     TMEStep::NewStory();
 
@@ -194,6 +194,7 @@ SCENARIO("No weapon starts at sea: Swiftwing lies on land at 241,10, where 1995 
         auto terrain = tme::mx->gamemap->GetAt(GetObject(name)->Location()).terrain;
         REQUIRE( terrain != TN_SEA );
         REQUIRE( terrain != TN_BAY );
+        REQUIRE( terrain != TN_LAKE3 );
     }
 
     REQUIRE( GetObject("OB_SWIFTWING")->Location() == mxgridref(241, 10) );

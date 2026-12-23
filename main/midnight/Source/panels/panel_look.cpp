@@ -406,9 +406,9 @@ void panel_look::OnMovementComplete( /*uiview* sender,*/ LANDSCAPE_MOVEMENT type
             return;
     }
 #endif
-    if ( (loc.terrain == TN_PLAINS ) || (loc.terrain== TN_PLAINS2) ) {
+    if ( isPlains(loc.terrain) ) {
         TME_GetMapLocation(loc, location_lookingatid );
-        if ( (loc.terrain != TN_PLAINS) && (loc.terrain!=TN_PLAINS2) )
+        if ( !isPlains(loc.terrain) )
             return;
     }
     
@@ -420,13 +420,29 @@ void panel_look::OnMovementComplete( /*uiview* sender,*/ LANDSCAPE_MOVEMENT type
     loc.terrain = (mxterrain_t)((int)loc.terrain - TN_PLAINS2) ;
 #endif
     
+#if defined(_CITADEL_)
+    static_assert( HELP_TN_DOCK == HELP_NONE+1+(int)TN_DOCK, "a terrain has no help id" );
+    if (loc.terrain > TN_DOCK)
+        return;
+#else
     if (loc.terrain > TN_PLAINS2)
         return;
+#endif
 
     
     if ( !showHelpWindow( (helpid_t)(HELP_NONE+1+(int)loc.terrain )) )
         return;
     
+}
+
+bool panel_look::isPlains( mxterrain_t terrain ) const
+{
+    switch ( terrain ) {
+        case TN_PLAINS: case TN_PLAINS2: case TN_PLAINS3: case TN_PLAIN: case TN_LAND:
+            return true;
+        default:
+            return false;
+    }
 }
 
 void panel_look::delayedSave()

@@ -288,6 +288,21 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">t_dock0.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,1</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>205,38,410,75</rect>
+                <key>scale9Paddings</key>
+                <rect>205,38,410,75</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
             <key type="filename">t_downs0.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
@@ -538,6 +553,7 @@
                     <filename>t_army0.png</filename>
                     <filename>t_cavern0.png</filename>
                     <filename>t_citadel0.png</filename>
+                    <filename>t_dock0.png</filename>
                     <filename>t_downs0.png</filename>
                     <filename>t_forest0.png</filename>
                     <filename>t_frozenwaste0.png</filename>

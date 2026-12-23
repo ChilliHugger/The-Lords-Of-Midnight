@@ -164,6 +164,19 @@ namespace tme {
     }
 
     //
+    // METHOD:    SquaresBetween
+    //            counts the squares passed over on the way to another grid reference
+    //
+    // PARAMS:    loc            grid reference to compare against
+    //
+    // RETURNS:    0 for this square and the eight around it
+    //
+    s32 mxgridref::SquaresBetween ( const mxgridref& loc ) const
+    {
+        return std::max<s32>(std::max<s32>(ABS((s32)x - (s32)loc.x), ABS((s32)y - (s32)loc.y)) - 1, 0);
+    }
+
+    //
     // METHOD:    operator ==
     //            checks is this grid reference the same as another
     // 

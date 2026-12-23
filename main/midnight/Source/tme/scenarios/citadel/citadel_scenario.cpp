@@ -175,33 +175,64 @@ mxcharacter* citadel_x::BadGuy () const
     return boroth;
 }
 
-//
-// Nothing in the Citadel's terrain blocks the sea yet - lords may one day take ship - but a
-// regiment marches, it does not sail. Rivers are forded.
-//
 bool citadel_x::isTerrainImpassable ( mxterrain_t terrain, const mxitem* target ) const
 {
-    if ( target != nullptr && target->IsType(IDT_REGIMENT) ) {
-        switch ( toGeneralisedTerrain(terrain) ) {
-            case TN_SEA:
-            case TN_BAY:
-            case TN_LAKE:
-                return true;
-            default:
-                break;
-        }
+    if ( isDeepWater(terrain) ) {
+        auto afloat = target != nullptr && target->IsType(IDT_CHARACTER)
+            && isDeepWater((mxterrain_t)mx->gamemap->GetAt(target->Location()).terrain);
+        if ( !afloat )
+            return true;
     }
 
     return mxscenario::isTerrainImpassable(terrain, target);
 }
 
+bool citadel_x::isDeepWater ( mxterrain_t terrain ) const
+{
+    auto general = toGeneralisedTerrain(terrain);
+    return general == TN_SEA || general == TN_BAY || general == TN_LAKE;
+}
+
+mxgridref citadel_x::SquareAhead ( mxgridref loc, mxdir_t dir ) const
+{
+    auto next = loc + dir;
+    if ( dir == DR_NONE || !mx->gamemap->IsLocOnMap(loc) || mx->gamemap->GetAt(loc).terrain != TN_DOCK )
+        return next;
+
+    auto shore = next;
+    for ( int sailed = 0; sailed < FERRY_RANGE && mx->gamemap->IsLocOnMap(shore); sailed++ ) {
+        auto terrain = (mxterrain_t)mx->gamemap->GetAt(shore).terrain;
+        if ( !isDeepWater(terrain) )
+            return terrain == TN_DOCK ? shore : next;
+        shore += dir;
+    }
+    return next;
+}
+
+mxgridref citadel_x::FindLookingTowards ( mxgridref loc, mxdir_t dir )
+{
+    auto ahead = SquareAhead(loc, dir);
+    return ahead == loc + dir ? mxscenario::FindLookingTowards(loc, dir) : ahead;
+}
+
 //
 // The Citadel's map is drawn in its own terrain codes; the marching costs are Lords of
-// Midnight's, so generalise before asking for them.
+// Midnight's, so generalise before asking for them; its downs stand for our hills. Midnight has
+// no rivers or marshes: wading is as slow as climbing mountains, a marsh as slow as forest.
 //
 u32 citadel_x::TerrainMovementModifier ( mxrace_t race, mxterrain_t terrain ) const
 {
-    return mxscenario::TerrainMovementModifier(race, toGeneralisedTerrain(terrain));
+    auto general = toGeneralisedTerrain(terrain);
+    switch ( general ) {
+        case TN_HILLS:
+            return mxscenario::TerrainMovementModifier(race, TN_DOWNS);
+        case TN_RIVER:
+            return 4;
+        case TN_MARSH:
+            return 3;
+        default:
+            return mxscenario::TerrainMovementModifier(race, general);
+    }
 }
 
 struct citadel_kingdom_t {
@@ -321,11 +352,12 @@ const std::vector<s32>& citadel_x::StepsFrom ( mxgridref from, const mxitem* wal
         CONTINUE_IF( cost > costs[at] );
         mxgridref here ( (s32)(at % width), (s32)(at / width) );
         s32 into[] = { (s32)StepCost(race, onfoot, here, DR_NORTH), (s32)StepCost(race, onfoot, here, DR_NORTHEAST) };
+        auto dock = mx->gamemap->GetAt(here).terrain == TN_DOCK;
         for ( int dir = DR_NORTH; dir <= DR_NORTHWEST; dir++ ) {
-            auto there = here + (mxdir_t)dir;
+            auto there = dock ? SquareAhead(here, (mxdir_t)dir) : here + (mxdir_t)dir;    // a ferry sails both ways
             CONTINUE_IF( !mx->gamemap->IsLocOnMap(there) );
             auto next = (u32)(there.y * width + there.x);
-            auto total = cost + into[IS_DIAGONAL(dir) ? 1 : 0];
+            auto total = cost + into[IS_DIAGONAL(dir) ? 1 : 0] + here.SquaresBetween(there);
             CONTINUE_IF( costs[next] >= 0 && costs[next] <= total );
             if ( passable[next] < 0 )
                 passable[next] = isLocationImpassable(there, mx->objRegiments[0]) ? 0 : 1;
@@ -350,11 +382,11 @@ bool citadel_x::MarchStep ( const mxitem* walker, mxgridref here, mxgridref targ
 
     s32 best = -1;
     for ( int dir = DR_NORTH; dir <= DR_NORTHWEST; dir++ ) {
-        auto there = here + (mxdir_t)dir;
+        auto there = SquareAhead(here, (mxdir_t)dir);
         CONTINUE_IF( !mx->gamemap->IsLocOnMap(there) );
         auto cost = costs[there.y * width + there.x];
         CONTINUE_IF( cost < 0 );
-        cost += (s32)StepCost(race, onfoot, there, (mxdir_t)dir);
+        cost += (s32)StepCost(race, onfoot, there, (mxdir_t)dir) + here.SquaresBetween(there);
         if ( best < 0 || cost < best ) {
             best = cost;
             step = there;

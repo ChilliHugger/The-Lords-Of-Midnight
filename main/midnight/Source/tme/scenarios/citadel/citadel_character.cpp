@@ -235,8 +235,13 @@ mxobject* citadel_character::Cmd_Seek ( void )
 
 MXRESULT citadel_character::Cmd_WalkForward ( bool seek, bool approach )
 {
-    if ( !IsInDungeon() )
-        return mxcharacter::Cmd_WalkForward(seek, approach);
+    if ( !IsInDungeon() ) {
+        auto from = Location();
+        auto result = mxcharacter::Cmd_WalkForward(seek, approach);
+
+        time = (mxtime_t)BSub(time, from.SquaresBetween(Location()), 0);
+        return result;
+    }
 
     auto& dungeon = CITADEL_SCENARIO(dungeon);
     auto wayout = dungeon.IsWayOut(dungeonloc, Looking());
