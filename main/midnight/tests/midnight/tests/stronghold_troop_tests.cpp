@@ -17,6 +17,23 @@ namespace {
 }
 
 
+SCENARIO("A keep only takes in and gives up soldiers of its own race and kind")
+{
+    TMEStep::NewStory();
+    auto stronghold = GetStronghold(sh_fadrath);
+    stronghold->TotalTroops(500);
+    REQUIRE( stronghold->OccupyingRace() == RA_FREE );
+    REQUIRE( stronghold->Type() == UT_WARRIORS );
+
+    THEN("Fey warriors and Free riders are refused")
+    {
+        REQUIRE( stronghold->Add(RA_FEY, UT_WARRIORS, 50) == 0 );
+        REQUIRE( stronghold->Remove(RA_FEY, UT_WARRIORS, 50) == 0 );
+        REQUIRE( stronghold->Add(RA_FREE, UT_RIDERS, 50) == 0 );
+        REQUIRE( stronghold->TotalTroops() == 500 );
+    }
+}
+
 SCENARIO("A stronghold cannot be reduced below its minimum troops")
 {
     TMEStep::NewStory();

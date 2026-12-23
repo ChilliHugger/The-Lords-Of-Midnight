@@ -47,6 +47,13 @@ namespace {
         return wolves;
     }
 
+    bool CanRaiseMenAt(LPCSTR name, mxstronghold* keep)
+    {
+        auto lord = GetCharacter(name);
+        lord->Location(keep->Location());
+        return lord->GetLocInfo()->flags.Is(lif_recruitmen);
+    }
+
     // the Free take one of his keeps from him
     void TakeBack(mxstronghold* stronghold)
     {
@@ -246,6 +253,13 @@ SCENARIO("Kill Boroth while Luxor is still held, and the Dark Fey put Luxor to d
             REQUIRE( luxor->IsDead() );
             REQUIRE( Boroth()->IsAlive() );
         }
+
+        THEN("Morkin still wears the Moon Ring, so you still command the Alliance")
+        {
+            auto morkin = GetCharacter(TMEStep::ch_morkin);
+            REQUIRE( tme::mx->scenario->CurrentMoonringWearer() == morkin );
+            REQUIRE( tme::mx->scenario->CanWeSelectCharacter(morkin) );
+        }
     }
 
     WHEN("Boroth is killed after Luxor is free")
@@ -261,7 +275,25 @@ SCENARIO("Kill Boroth while Luxor is still held, and the Dark Fey put Luxor to d
     }
 }
 
-SCENARIO("Soldiers gather in the keeps the Alliance and Boroth hold, in a citadel twice as fast")
+SCENARIO("Should Morkin fall, the House of the Moon can still take up the Moon Ring")
+{
+    TMEStep::NewStory();
+    auto morkin = GetCharacter(TMEStep::ch_morkin);
+    REQUIRE( tme::mx->scenario->CurrentMoonringWearer() == morkin );
+
+    WHEN("Morkin dies")
+    {
+        morkin->Cmd_Dead();
+
+        THEN("the ring is dropped, but Corleth of the House of the Moon can still be commanded")
+        {
+            REQUIRE( tme::mx->scenario->CurrentMoonringWearer() == nullptr );
+            REQUIRE( tme::mx->scenario->CanWeSelectCharacter(GetCharacter("CH_CORLETH")) );
+        }
+    }
+}
+
+SCENARIO("Soldiers gather in every keep, the realms' as well as the Alliance's and Boroth's, in a citadel twice as fast")
 {
     TMEStep::NewStory();
     auto corelay = Keep("SH_CASTLE_CORELAY");
@@ -277,7 +309,8 @@ SCENARIO("Soldiers gather in the keeps the Alliance and Boroth hold, in a citade
     REQUIRE( corelay->TotalTroops() == free + corelay->Respawn() );
     REQUIRE( elorthord->TotalTroops() == his + elorthord->Respawn() );
     REQUIRE( elorthord->Respawn() == 2 * corelay->Respawn() );
-    REQUIRE( maralan->TotalTroops() == realm );
+    REQUIRE( maralan->TotalTroops() > realm );
+    REQUIRE( maralan->TotalTroops() == realm + maralan->Respawn() );
 }
 
 SCENARIO("Wolves run ahead of each of Boroth's armies on the march, and move on with it")
@@ -338,6 +371,18 @@ SCENARIO("Once Luxor is free or dead, five thousand warriors of the Free gather 
     {
         Citadel()->NightStop();
         REQUIRE( corelay->TotalTroops() == before + corelay->Respawn() );
+
+        THEN("Corelay has too few warriors to spare")
+        {
+            REQUIRE_FALSE( CanRaiseMenAt("CH_ARALETH", corelay) );
+        }
+
+        THEN("Morkin can't raise the Free, however many there are")
+        {
+            corelay->Add(RA_FREE, UT_WARRIORS, 5000);
+            REQUIRE( CanRaiseMenAt("CH_ARALETH", corelay) );
+            REQUIRE_FALSE( CanRaiseMenAt(TMEStep::ch_morkin, corelay) );
+        }
     }
 
     WHEN("he is freed")
@@ -352,6 +397,16 @@ SCENARIO("Once Luxor is free or dead, five thousand warriors of the Free gather 
             Citadel()->NightStop();
             REQUIRE( corelay->TotalTroops() == before + 5000 + 2 * corelay->Respawn() );
         }
+
+        THEN("a lord of the Free can raise them")
+        {
+            REQUIRE( CanRaiseMenAt("CH_ARALETH", corelay) );
+        }
+
+        THEN("so can Morkin")
+        {
+            REQUIRE( CanRaiseMenAt(TMEStep::ch_morkin, corelay) );
+        }
     }
 
     WHEN("he dies in the dungeons")
@@ -359,6 +414,11 @@ SCENARIO("Once Luxor is free or dead, five thousand warriors of the Free gather 
         luxor->Flags().Reset(cf_alive);
         Citadel()->NightStop();
         REQUIRE( corelay->TotalTroops() == before + 5000 + corelay->Respawn() );
+
+        THEN("Morkin can raise them")
+        {
+            REQUIRE( CanRaiseMenAt(TMEStep::ch_morkin, corelay) );
+        }
     }
 }
 

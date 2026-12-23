@@ -38,7 +38,6 @@ namespace {
     {
         TMEStep::LordCarryingObject(name, "OB_PERSUADER");
         auto lord = GetCharacter(name);
-        lord->Flags().Set(cf_army);
         lord->warriors.Total(500);
         lord->Location(keep->Location());
         keep->TotalTroops(500);
@@ -253,6 +252,35 @@ SCENARIO("A keep that changes hands is garrisoned as a 1995 castle was, by warri
                     REQUIRE_THAT( tme::mx->text->DescribeStronghold(keep), Catch::Matchers::Contains("of the Free") );
                 }
             }
+        }
+    }
+}
+
+SCENARIO("A keep the Dark Fey own is held by the Free once the Alliance takes it, whatever the taker's race")
+{
+    TMEStep::NewStory();
+    auto maranor = GetStronghold("SH_CITADEL_MARANOR");
+    REQUIRE( maranor->Owner()->Race() == RA_DARK_FEY );
+
+    WHEN("a night's battle wins it, which names Luxor as the taker")
+    {
+        auto luxor = GetCharacter("CH_LUXOR");
+        maranor->MakeChangeSides(RA_FREE, luxor);
+
+        THEN("the Free hold it for him, not his own Moonprince race")
+        {
+            REQUIRE( maranor->OccupyingRace() == RA_FREE );
+            REQUIRE( maranor->Occupier() == luxor );
+        }
+    }
+
+    WHEN("Morkin takes it")
+    {
+        maranor->MakeChangeSides(RA_FREE, GetCharacter(TMEStep::ch_morkin));
+
+        THEN("the Free hold it")
+        {
+            REQUIRE( maranor->OccupyingRace() == RA_FREE );
         }
     }
 }

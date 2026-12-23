@@ -5,39 +5,39 @@
 //  Created by Chris Wild on 01/09/2023.
 //
 #include "catch2/catch.hpp"
-#include "../../src/tme/baseinc/tme_internal.h"
-#include "../../src/tme/utils/savegamemapping.h"
-#include "../steps/tme_steps.h"
+#include "../../../Source/tme/baseinc/tme_internal.h"
+#include "../../../Source/tme/utils/savegamemapping.h"
+#include "../../steps/tme_steps.h"
 
 using oldflags = tme::utils::OLD_DDR_CHARACTERFLAGS ;
 using newflags = tme::flags::CHARACTERFLAGS ;
 
 TEST_CASE("DDR Flags are remapped")
 {
-    flags32 old_flags(
+    flags64 old_flags(
         oldflags::cf_resting |
         oldflags::cf_tunnel |
         oldflags::cf_approaching
     );
     
-    flags32 expected_flags(
+    flags64 expected_flags(
         newflags::cf_resting |
         newflags::cf_tunnel |
         newflags::cf_approaching
     );
 
-    flags32 new_flags = tme::utils::UpdateDDRCharacterFlags(old_flags);
+    flags64 new_flags = tme::utils::UpdateDDRCharacterFlags(old_flags);
     
     REQUIRE (new_flags == expected_flags);
 }
 
 TEST_CASE("DDR All Flags are remapped")
 {
-    flags32 old_flags(
+    flags64 old_flags(
         oldflags::cf_all
     );
     
-    flags32 expected_flags(
+    flags64 expected_flags(
         newflags::cf_resting |
         newflags::cf_inbattle |
         newflags::cf_wonbattle |
@@ -48,7 +48,7 @@ TEST_CASE("DDR All Flags are remapped")
         newflags::cf_approaching
      );
     
-    flags32 new_flags = tme::utils::UpdateDDRCharacterFlags(old_flags);
+    flags64 new_flags = tme::utils::UpdateDDRCharacterFlags(old_flags);
     
     REQUIRE (new_flags == expected_flags);
 }
@@ -56,7 +56,7 @@ TEST_CASE("DDR All Flags are remapped")
 
 TEST_CASE("Other Flags are not moved")
 {
-    flags32 old_flags(
+    flags64 old_flags(
         MXBIT(0) |
         MXBIT(13) |
         oldflags::cf_tunnel |
@@ -64,7 +64,7 @@ TEST_CASE("Other Flags are not moved")
         MXBIT(31)
     );
     
-    flags32 expected_flags(
+    flags64 expected_flags(
         MXBIT(0) |
         MXBIT(13) |
         newflags::cf_tunnel |
@@ -72,7 +72,7 @@ TEST_CASE("Other Flags are not moved")
         MXBIT(31)
     );
     
-    flags32 new_flags = tme::utils::UpdateDDRCharacterFlags(old_flags);
+    flags64 new_flags = tme::utils::UpdateDDRCharacterFlags(old_flags);
     
     REQUIRE (new_flags == expected_flags);
 }

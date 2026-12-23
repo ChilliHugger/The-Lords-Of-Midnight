@@ -5,9 +5,9 @@
 //  Created by Chris Wild on 04/01/2021.
 //
 
-#include "tme_steps.h"
-#include "mocks.h"
-#include "ui_steps.h"
+#include "../mocks/mocks.h"
+#include "../steps/ui_steps.h"
+#include "../steps/tme_steps.h"
 
 SCENARIO("Continuing a story with a dead lord should show the Think Screen")
 {

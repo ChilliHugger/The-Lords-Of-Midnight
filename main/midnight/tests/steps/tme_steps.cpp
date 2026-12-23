@@ -60,6 +60,12 @@ void TMEStep::GameWon()
 #if defined(_DDR_)
     DDRStep::GameWon();
 #endif
+#if defined(_CITADEL_)
+    auto citadel = static_cast<citadel_x*>(tme::mx->scenario);
+    citadel->maranor->MakeChangeSides(RA_FREE, GetCharacter(ch_morkin));
+    citadel->boroth->Cmd_Dead();
+    NightFalls();
+#endif
 }
 
 void TMEStep::GameLost()
@@ -69,6 +75,11 @@ void TMEStep::GameLost()
 #endif
 #if defined(_DDR_)
     DDRStep::GameLost();
+#endif
+#if defined(_CITADEL_)
+    for ( auto lord : { ch_luxor, ch_morkin, "CH_CORLETH", "CH_ANDERLANE" } )
+        LordIsDead(lord);
+    NightFalls();
 #endif
 }
 
