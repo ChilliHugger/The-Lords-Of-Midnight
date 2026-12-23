@@ -71,6 +71,7 @@ bool uichoicepopup::initWithParent( uipanel* parent, const std::string& title, c
     f32 height = (3 * padding) + label->getContentSize().height + (count * buttonHeight) + ((count - 1) * spacing);
     layout->setContentSize(Size(width, height));
     uihelper::PositionParentTopCenter(label, 0, padding);
+    layout->setScale(std::min(1.0f, (getContentSize().height - padding) / height));
 
     f32 y = height - (2 * padding) - label->getContentSize().height;
 

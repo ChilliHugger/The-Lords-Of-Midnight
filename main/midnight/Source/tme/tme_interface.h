@@ -247,6 +247,8 @@ bool Character_QuestInfo ( const character& c, questinfo_t& out );
 bool Character_SetQuest ( const character& c, mxquest_t quest, mxid target );
 s32  Character_QuestTargets ( const character& c, mxquest_t quest, c_mxid& targets );
 s32  TME_QuestNews ( c_mxid& lords );     // yours with something to tell you this morning
+s32  Character_Recruits ( const character& c, std::vector<tme::company_t>& recruits );
+bool Character_ChooseRecruits ( const character& c, mxrace_t people );
 #endif
 
 #if defined(_DDR_)

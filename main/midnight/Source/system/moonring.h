@@ -117,10 +117,14 @@ public:
     bool think();
     bool recruitMen();
     bool postMen();
+    void menMoved();
     bool attack();
     bool dismount();
     bool thinkGroup();
     
+#if defined(_CITADEL_)
+    bool chooseRecruits();
+#endif
 #if defined(_DDR_)
     bool use();
     bool take();

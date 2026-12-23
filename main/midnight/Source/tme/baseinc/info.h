@@ -1017,6 +1017,9 @@ inline chilli::lib::archive& operator>>( chilli::lib::archive& ar, mxunit& unit 
             
             virtual bool IsAllowedWarriors() const { return IsAllowedArmy(); }
             virtual bool IsAllowedRiders() const { return IsAllowedArmy(); }
+            virtual mxrace_t ArmyRace() const { return Race(); }
+            virtual bool CanRecruitMen ( const mxstronghold* stronghold ) const;
+            virtual bool CanPostMen ( const mxstronghold* stronghold ) const;
             
             bool HasArmy() const { return ((riders.total+warriors.total) > 0); }
             bool IsDead() const { return !flags.Is(cf_alive); }

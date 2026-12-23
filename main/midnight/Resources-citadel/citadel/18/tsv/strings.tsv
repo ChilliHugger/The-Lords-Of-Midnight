@@ -10,8 +10,8 @@ Version	Id	Symbol	Text
 7	8	SS_DAWN	{lf}{lf}{sp}{sp}<colour:10>Do you want dawn?</colour>
 7	9	SS_NIGHT	{sp}{sp}Night has fallen and the Foul are abroad! {case:first}{special:days} {plural:day:days} {plural:has:have} passed since the War of the Solstice began.
 7	10	SS_THINGATLOCATION	{case:first}{char:loc:obj:name} are abroad.{sp}
-7	11	SS_RECRUITMEN	{char:name} has recruited {number:%d} %s from {char:loc:name}. {case:first}{number:%d} %s now guard the {char:loc:terrain:name}. {char:text:army}
-7	12	SS_POSTMEN	{char:name} has placed {number:%d} %s on guard at {char:loc:name}. {case:first}{number:%d} %s now guard the {char:loc:terrain:name}. {char:text:army}
+7	11	SS_RECRUITMEN	{char:name} has recruited {number:%d} %s of the {char:army:soldiers} from {char:loc:name}. {case:first}{number:%d} %s now guard the {char:loc:terrain:name}. {char:text:army}
+7	12	SS_POSTMEN	{char:name} has placed {number:%d} %s of the {char:army:soldiers} on guard at {char:loc:name}. {case:first}{number:%d} %s now guard the {char:loc:terrain:name}. {char:text:army}
 7	13	SS_ITISNIGHT	It is night
 7	14	SS_ITISDAWN	It is dawn
 7	15	SS_LESSTHAN	Less than {char:time} {plural:hour:hours} of the day {plural:remains:remain}
@@ -51,7 +51,7 @@ Version	Id	Symbol	Text
 7	49	SS_ARMY_CHARACTER_WARRIORS	{case:first}{char:gender:hisher} warriors are %s.{sp}
 7	50	SS_ARMY_CHARACTER_RIDERS	{case:first}{char:gender:hisher} riders are %s.{sp}
 7	51	SS_ARMY_NONE	{char:longname} commands no army.{sp}
-7	52	SS_ARMY_WARRIORS	{char:longname} commands %s warriors but no riders. {case:first}{char:gender:hisher} warriors are %s.{sp}
+7	52	SS_ARMY_WARRIORS	{char:longname} commands %s warriors of the {char:army:soldiers} but no riders. {case:first}{char:gender:hisher} warriors are %s.{sp}
 7	53	SS_ARMY_RIDERS	{char:longname} commands no warriors but %s riders. {case:first}{char:gender:hisher} riders are %s.{sp}
 7	54	SS_ARMY_WARRIORS_RIDERS	{char:longname} commands %s warriors and %s riders. {case:first}{char:gender:hisher} warriors are %s. {case:first}{char:gender:hisher} riders are %s.{sp}
 7	55	SS_TERRAIN_PLURAL	{terrain:name}s
@@ -74,7 +74,7 @@ Version	Id	Symbol	Text
 7	72	SS_PLURALTOKENS	has|have|day|days
 7	73	SS_STRONGHOLD1	The %s is occupied by armies loyal to %s.{sp}
 7	74	SS_STRONGHOLD2	The %s is owned by %s.{sp}
-7	75	SS_STRONGHOLD3	%s holds %s %s of the %s.{sp}
+7	75	SS_STRONGHOLD3	%s holds %s.{sp}
 7	76	SS_FIGHT2	{case:first}{char:gender:heshe} slew the {obj:name} with {char:obj:text}.{sp}
 7	77	SS_FIGHT3	The {obj:name} fled from the warmth of {char:obj:text}.{sp}
 7	78	SS_FIGHT4	{case:first}{char:gender:heshe} touches the {obj:name} with {char:obj:text} and they were slain by their own fear.{sp}
@@ -184,3 +184,6 @@ Version	Id	Symbol	Text
 7	182	SS_FREE_MUSTER	.{lf}{crlf}{cr} Five thousand warriors of the Free gather at the Castle of Corelay
 7	183	SS_DUNGEON	{case:first}{char:gender:heshe} stands in the dungeons of Maranor looking {char:dir:name}.{sp}
 7	184	SS_DUNGEON_PREP	in the dungeons of Maranor
+7	185	SS_GARRISON	%s %s of the %s
+7	186	SS_RECRUIT_CHOOSE	Whose warriors will {char:name} raise?
+7	187	SS_RECRUIT_PEOPLE	%d of the %s

@@ -100,7 +100,10 @@ void citadel_battle::UpdateStrongholdArmy ( mxarmy* army )
     auto walls = Walls(army);
     army->total = (army->total + walls - 1) / walls;
 
+    auto keep = static_cast<citadel_stronghold*>(army->parent);
+    auto before = keep->TotalTroops();
     lom_battle::UpdateStrongholdArmy(army);
+    keep->ShareLosses(before);
 }
 
 mxcharacter* citadel_battle::Liberator() const
@@ -219,7 +222,8 @@ bool citadel_battle::Siege ( mxcharacter* attacker, citadel_stronghold* keep )
     garrison->killed = 0;
     garrison->loyalto = keep->Allegiance();
     d.armies.emplace_back(garrison);
-    d.standing.push_back(garrison);
+    if ( garrison->total > 0 )
+        d.standing.push_back(garrison);
 
     attacker->EnterBattle();
     attacker->battleloc = keep->Location();
@@ -240,8 +244,10 @@ bool citadel_battle::Siege ( mxcharacter* attacker, citadel_stronghold* keep )
             CharacterLosesEnergy(side->lord);
     }
     auto left = ( garrison->total + walls - 1 ) / walls;
-    keep->Lost(keep->TotalTroops() - left);
+    auto before = keep->TotalTroops();
+    keep->Lost(before - left);
     keep->TotalTroops(left);
+    keep->ShareLosses(before);
     keep->Killed(garrison->killed);
 
     auto stands = !a.standing.empty();

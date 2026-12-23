@@ -290,35 +290,11 @@ namespace tme {
             if ( info->objStrongholds.Count() ) {
                 mxstronghold* stronghold = (mxstronghold*)info->objStrongholds[0] ;
 
-                if ( stronghold->CanCharacterRecruitOrPost(this) ) {
-                    // can we recruit men ?
-                    // this is not an exact check, a stronghold CAN have less than the minimum
-                    // in, however you can no longer recruit after the min has been reached
-                    if ( IsAllowedArmy() && stronghold->TotalTroops() > stronghold->MinTroops() ) {
-                        if ( stronghold->Type() == UT_WARRIORS && IsAllowedWarriors() ) {
-                            if ( warriors.total + sv_character_recruit_amount <= sv_character_max_warriors) {
-                                info->flags.Set(lif_recruitmen) ;
-                            }
-                        }
-                    
-                        if ( stronghold->Type() == UT_RIDERS && IsAllowedRiders() ) {
-                            if ( riders.total + sv_character_recruit_amount <= sv_character_max_riders ) {
-                                info->flags.Set(lif_recruitmen);
-                            }
-                        }
-                    }
+                if ( CanRecruitMen(stronghold) )
+                    info->flags.Set(lif_recruitmen);
 
-                    // can we guard men ?
-                    if ( stronghold->CanCharacterPost(this)
-                         && stronghold->TotalTroops() + sv_character_guard_amount <= stronghold->MaxTroops() ) {
-                        if ( (stronghold->Type()==UT_WARRIORS) && (warriors.total >= sv_character_guard_amount ) )
-                            info->flags.Set(lif_guardmen); // = TRUE ;
-                        if ( (stronghold->Type()==UT_RIDERS) && (riders.total >= sv_character_guard_amount ) )
-                            info->flags.Set(lif_guardmen); // = TRUE ;
-                    }
-
-                }
-
+                if ( CanPostMen(stronghold) )
+                    info->flags.Set(lif_guardmen);
             }
             
             // use
@@ -942,6 +918,32 @@ namespace tme {
             return MX_OK ;
         }
 
+        bool mxcharacter::CanRecruitMen ( const mxstronghold* stronghold ) const
+        {
+            if ( !stronghold->CanCharacterRecruitOrPost(this) || !IsAllowedArmy()
+                 || stronghold->TotalTroops() <= stronghold->MinTroops() )
+                return false;
+
+            if ( stronghold->Type() == UT_WARRIORS )
+                return IsAllowedWarriors() && warriors.total + sv_character_recruit_amount <= sv_character_max_warriors;
+            if ( stronghold->Type() == UT_RIDERS )
+                return IsAllowedRiders() && riders.total + sv_character_recruit_amount <= sv_character_max_riders;
+            return false;
+        }
+
+        bool mxcharacter::CanPostMen ( const mxstronghold* stronghold ) const
+        {
+            if ( !stronghold->CanCharacterRecruitOrPost(this) || !stronghold->CanCharacterPost(this)
+                 || stronghold->TotalTroops() + sv_character_guard_amount > stronghold->MaxTroops() )
+                return false;
+
+            if ( stronghold->Type() == UT_WARRIORS )
+                return warriors.total >= sv_character_guard_amount;
+            if ( stronghold->Type() == UT_RIDERS )
+                return riders.total >= sv_character_guard_amount;
+            return false;
+        }
+
         MXRESULT mxcharacter::Cmd_RecruitMen ( mxstronghold* stronghold, u32 qty )
         {
         s32                    delta;
@@ -973,11 +975,11 @@ namespace tme {
             // try and recruit upto the RECRUIT_AMOUNT
             if ( stronghold->Type() == UT_RIDERS ) {
                 delta = (s32)sv_character_max_riders - riders.total ;
-                qty = stronghold->Remove( Race(), UT_RIDERS, std::min<int>((s32)qty,delta) );
+                qty = stronghold->Remove( ArmyRace(), UT_RIDERS, std::min<int>((s32)qty,delta) );
                 riders.total += qty;
             } else if ( stronghold->Type() == UT_WARRIORS ) {
                 delta = (s32)sv_character_max_warriors - warriors.total ;
-                qty = stronghold->Remove( Race(), UT_WARRIORS, std::min<int>((s32)qty,delta) );
+                qty = stronghold->Remove( ArmyRace(), UT_WARRIORS, std::min<int>((s32)qty,delta) );
                 warriors.total += qty;
             }
 
@@ -1015,10 +1017,13 @@ namespace tme {
             if ( qty == 0 )
                 qty = (u32)sv_character_guard_amount;
             // try and guard upto the GUARD_AMOUNT
-            if ( stronghold->Type() == UT_RIDERS )
-                riders.total -= stronghold->Add( Race(), UT_RIDERS, std::min<int>(riders.total,qty) );
-            else if ( stronghold->Type() == UT_WARRIORS )
-                warriors.total -= stronghold->Add( Race(), UT_WARRIORS, std::min<int>(warriors.total,qty));
+            if ( stronghold->Type() == UT_RIDERS ) {
+                qty = stronghold->Add( ArmyRace(), UT_RIDERS, std::min<int>(riders.total,qty) );
+                riders.total -= qty;
+            } else if ( stronghold->Type() == UT_WARRIORS ) {
+                qty = stronghold->Add( ArmyRace(), UT_WARRIORS, std::min<int>(warriors.total,qty) );
+                warriors.total -= qty;
+            }
 
 
             mx->SetLastActionMsg(mx->text->DescribeCharacterPostMen( this, stronghold, qty ));

@@ -22,6 +22,16 @@ namespace tme {
         gf_free_muster      = MXBIT(1),     // the Free have gathered at Corelay for Luxor
     };
 
+    inline archive& operator<< ( archive& ar, const company_t& company )
+    {
+        return ar << company.race << company.total;
+    }
+
+    inline archive& operator>> ( archive& ar, company_t& company )
+    {
+        return ar >> company.race >> company.total;
+    }
+
     class citadel_dungeon
     {
     public:
@@ -95,6 +105,9 @@ namespace tme {
         bool AtWar ( mxrace_t side, mxrace_t with ) const;
         bool IsEnemyOf ( mxrace_t who, mxrace_t of ) const;
         void DeclareWar ( mxrace_t on, mxrace_t by );
+        bool HasKingdom ( mxrace_t people ) const;
+
+        static constexpr u32 MARANOR_GUARD = 5008;  // half the Dark Citadel's first garrison, which never marches
 
     public:
         // Boroth the Wolfheart, who holds the Citadel and whose host takes the keeps
@@ -114,9 +127,13 @@ namespace tme {
         void ExecuteLuxor ();
         void MusterTheFree ();
         void Scout ();
+        void Reinforce ();
 
         static constexpr u32 SCOUTING = 3;
         static constexpr u32 FREE_MUSTER = 5000;    // warriors of the Free who gather at Corelay for Luxor
+        static constexpr u32 SMALLEST_ARMY = 100;   // the manual's: fewer men than this are a company
+        static constexpr u32 WARRIORS = 1200;       // a regiment at full strength
+        static constexpr u32 RIDERS = 1000;
 
         // StepsFrom's answers for tonight, by the square they are counted from and the walker's pace
         mutable std::map<u64, std::vector<s32>> paths;
@@ -163,12 +180,26 @@ namespace tme {
         virtual void MakeChangeSides ( mxrace_t newrace, mxcharacter* newoccupier ) override;
         virtual bool CanCharacterRecruitOrPost ( const mxcharacter* character ) const override;
         virtual bool CanCharacterPost ( const mxcharacter* character ) const override;
+        virtual void Serialize ( archive& ar ) override;
+        virtual u32 Remove ( mxrace_t race, mxunit_t type, u32 total ) override;
+        virtual u32 Add ( mxrace_t race, mxunit_t type, u32 total ) override;
         virtual u32 DefenceMultiplier() const;
 
         mxrace_t Allegiance () const;
         bool Subjugated () const;
         void Conquer ( mxcharacter* lord );
         void Gather ();
+        u32 Men ( mxrace_t people ) const;
+        u32 Spare () const;                         // men its holder can send to war
+        std::vector<company_t> Garrison () const;   // its holder's people first
+        std::vector<company_t> RecruitsFor ( const citadel_character* lord ) const;
+        std::string GarrisonText () const;
+        void ShareLosses ( u32 before );            // TotalTroops has fallen from this; every people here loses alike
+
+    private:
+        static constexpr u32 MAX_PEOPLES = 8;
+
+        std::vector<company_t> guests;              // peoples posted here besides its holder's; TotalTroops counts them too
     };
 
     class citadel_area : public mxarea
@@ -219,6 +250,10 @@ namespace tme {
         virtual s32  RecruitThreshold(const mxrace_t race) const ;
         virtual bool IsAllowedWarriors() const override;
         virtual bool IsAllowedRiders() const override;
+        virtual mxrace_t ArmyRace() const override;
+        virtual bool CanRecruitMen ( const mxstronghold* stronghold ) const override;
+        virtual bool CanPostMen ( const mxstronghold* stronghold ) const override;
+        virtual MXRESULT Cmd_RecruitMen ( mxstronghold* stronghold = nullptr, u32 qty = 0 ) override;
         virtual bool Recruited ( mxcharacter* recruiter ) override;
         virtual std::unique_ptr<mxlocinfo> GetLocInfo() override;
         virtual MXRESULT Cmd_MoveForward ( void ) override;
@@ -230,6 +265,8 @@ namespace tme {
         virtual std::string Title() const override { return title; }
         mxobjpower_t WeaponPower() const;
 
+        bool CanRaise ( mxrace_t people ) const;
+        bool ChooseRecruits ( const citadel_stronghold* keep, mxrace_t people );
         bool Marches () const;              // will leave his keeps to fight for them
         bool IsKing () const;
         u32 Rank () const;                  // who leads when two fellowships merge
@@ -267,6 +304,7 @@ namespace tme {
         u32             idle = 0;                           // nights one of yours has stood waiting for orders
         std::string     title;                              // the design's "Titles"; empty for most lords
         mxgridref       dungeonloc;
+        mxrace_t        armyrace = RA_NONE;                 // whose men he leads; RA_NONE for those he began with
     };
 
     inline citadel_race* CitadelRace ( mxrace_t race )
