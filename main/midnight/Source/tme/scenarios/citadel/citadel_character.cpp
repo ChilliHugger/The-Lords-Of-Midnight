@@ -33,6 +33,7 @@ void citadel_character::Serialize ( archive& ar )
         WRITE_ENUM(questnews);
         ar << homestronghold ;
         ar << dungeonloc ;
+        WRITE_ENUM(armyrace);
     } else {
         ar >> qualities ;
         ar >> title ;
@@ -44,12 +45,16 @@ void citadel_character::Serialize ( archive& ar )
         READ_ENUM(questnews);
         ar >> homestronghold ;
         ar >> dungeonloc ;
+        if ( mx->SaveGameVersion() >= SAVEGAMEVERSION_GARRISONS )
+            READ_ENUM(armyrace);
     }
 }
 
 void citadel_character::LoadTsv ( const TsvRow& row )
 {
     mxcharacter::LoadTsv(row);
+    warriors.Energy(energy);
+    riders.Energy(energy);
 
     qualities = ParseCharacterQualities(row.GetString(TsvField::Character::Qualities));
     title = row.GetString(TsvField::Character::Title);
@@ -149,6 +154,60 @@ bool citadel_character::IsAllowedWarriors() const
 bool citadel_character::IsAllowedRiders() const
 {
     return WeaponPower() == OP_PERSUASION || mxcharacter::IsAllowedRiders();
+}
+
+mxrace_t citadel_character::ArmyRace() const
+{
+    if ( armyrace != RA_NONE )
+        return armyrace;
+    return CITADEL_SCENARIO(HasKingdom(Race())) ? Race() : RA_FREE;
+}
+
+bool citadel_character::CanRaise ( mxrace_t people ) const
+{
+    if ( Men() > 0 && people != ArmyRace() )
+        return false;
+
+    auto luxor = CITADEL_SCENARIO(luxor);
+    return people != RA_FREE || Race() != RA_MORKIN || WeaponPower() == OP_PERSUASION
+        || ( luxor != nullptr && ( !luxor->IsPrisoner() || luxor->IsDead() ) );
+}
+
+bool citadel_character::CanRecruitMen ( const mxstronghold* stronghold ) const
+{
+    return IsAllowedArmy() && IsAllowedWarriors() && warriors.Total() < (u32)sv_character_max_warriors
+        && !static_cast<const citadel_stronghold*>(stronghold)->RecruitsFor(this).empty();
+}
+
+bool citadel_character::CanPostMen ( const mxstronghold* stronghold ) const
+{
+    return warriors.Total() > 0 && stronghold->TotalTroops() < stronghold->MaxTroops()
+        && stronghold->CanCharacterRecruitOrPost(this) && stronghold->CanCharacterPost(this);
+}
+
+bool citadel_character::ChooseRecruits ( const citadel_stronghold* keep, mxrace_t people )
+{
+    for ( const auto& company : keep->RecruitsFor(this) ) {
+        if ( company.race == people ) {
+            armyrace = people;
+            return true;
+        }
+    }
+    return false;
+}
+
+MXRESULT citadel_character::Cmd_RecruitMen ( mxstronghold* stronghold, u32 qty )
+{
+    if ( stronghold == nullptr )
+        stronghold = GetLocInfo()->objStrongholds.First();
+
+    auto keep = static_cast<citadel_stronghold*>(stronghold);
+    if ( keep != nullptr && !ChooseRecruits(keep, ArmyRace()) ) {
+        auto recruits = keep->RecruitsFor(this);
+        if ( !recruits.empty() )
+            armyrace = recruits.front().race;
+    }
+    return mxcharacter::Cmd_RecruitMen(stronghold, qty);
 }
 
 bool citadel_character::Recruited ( mxcharacter* recruiter )

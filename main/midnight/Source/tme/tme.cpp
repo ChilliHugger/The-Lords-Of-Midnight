@@ -832,6 +832,26 @@ s32 TME_QuestNews ( c_mxid& lords )
     mxi->Command("QUESTNEWS",args,1);
     return lords.Count();
 }
+
+s32 Character_Recruits ( const character& c, std::vector<company_t>& recruits )
+{
+    recruits.clear();
+    TME_GetCharacterLocationInfo ( c );
+    args[0] = &recruits ;
+    args[1] = c.id ;
+    args[2] = location_stronghold.id;
+    mxi->Command("RECRUITS",args,3);
+    return (s32)recruits.size();
+}
+
+bool Character_ChooseRecruits ( const character& c, mxrace_t people )
+{
+    TME_GetCharacterLocationInfo ( c );
+    args[0] = c.id ;
+    args[1] = location_stronghold.id;
+    args[2] = (s32)people ;
+    return MXSUCCESS( mxi->Command("CHOOSERECRUITS",args,3) );
+}
 #endif
 
 bool Character_Follow ( const character& c, mxid id )

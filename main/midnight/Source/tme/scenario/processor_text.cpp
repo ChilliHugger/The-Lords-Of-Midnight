@@ -978,12 +978,19 @@ mxterrain*    tinfo;
 
     mxloc& mapsqr = mx->gamemap->GetAt ( stronghold->Location() );
 
+#if defined(_CITADEL_)
+    auto buffer = Format (
+        CookedSystemString(SS_STRONGHOLD3).c_str(),
+        DescribeLocation(stronghold->Location()).c_str(),
+        static_cast<const citadel_stronghold*>(stronghold)->GarrisonText().c_str() );
+#else
     auto buffer = Format (
         CookedSystemString(SS_STRONGHOLD3).c_str(),
         DescribeLocation(stronghold->Location()).c_str(),
         DescribeNumber( stronghold->TotalTroops()).c_str(),
         mx->UnitById(stronghold->Type())->Name().c_str(),
         mx->RaceById(stronghold->OccupyingRace())->SoldiersName().c_str() );
+#endif
 
     if ( stronghold->Owner() ) {
         tinfo = mx->TerrainById( mapsqr.terrain );
@@ -1432,6 +1439,10 @@ __char:
                                         }
                 IS_ARG("race")          {
                                             rinfo = mx->RaceById(character->Race());
+                                            goto __race;
+                                        }
+                IS_ARG("army")          {
+                                            rinfo = mx->RaceById(character->ArmyRace());
                                             goto __race;
                                         }
             }else

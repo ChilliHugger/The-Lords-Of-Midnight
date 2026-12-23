@@ -200,6 +200,11 @@ void uithinkpage::setObject( mxid id, mxid objectId, panelmode_t mode )
                                          +(postMen->getContentSize().width/2)+PHONE_SCALE(RES(8))+xAdjust,
                                          -(postMen->getContentSize().height/2)-RES(2));
 
+#if defined(_CITADEL_)
+    repeatWhileHeld(recruitMen);
+    repeatWhileHeld(postMen);
+#endif
+
     // object
 #if defined(_LOM_) || defined(_CITADEL_)
     y = RES(OBJECT_Y) - imgObject->getContentSize().height;
@@ -734,6 +739,41 @@ void uithinkpage::recruitPostOptions ( stronghold& s )
     }
 
 }
+
+#if defined(_CITADEL_)
+void uithinkpage::repeatWhileHeld ( ax::ui::Button* button )
+{
+    constexpr f32 HOLD_DELAY = 0.5f;
+    constexpr f32 HOLD_REPEAT = 0.05f;
+    constexpr auto HOLD_KEY = "move_men";
+
+    button->addTouchEventListener([this, button](Ref*, ax::ui::Widget::TouchEventType type) {
+        if ( type == ax::ui::Widget::TouchEventType::BEGAN ) {
+            schedule([this, button](f32) { moveMoreMen(button); }, HOLD_REPEAT, AX_REPEAT_FOREVER, HOLD_DELAY, HOLD_KEY);
+        } else if ( type != ax::ui::Widget::TouchEventType::MOVED ) {
+            unschedule(HOLD_KEY);
+            if ( menMoved )
+                mr->menMoved();
+        }
+    });
+}
+
+void uithinkpage::moveMoreMen ( ax::ui::Button* button )
+{
+    character& c = TME_CurrentCharacter();
+    auto recruiting = button->getTag() == ID_RECRUITMEN;
+
+    std::vector<company_t> recruits;
+    if ( recruiting && !menMoved && Character_Recruits(c, recruits) > 1 )
+        return;
+
+    if ( recruiting ? Character_RecruitMen(c) : Character_PostMen(c) ) {
+        menMoved = true;
+        button->addClickEventListener(nullptr);
+        lblDescription->setString(TME_LastActionMsg());
+    }
+}
+#endif
 
 /*
  * Function name    : panel_think::CheckBattle

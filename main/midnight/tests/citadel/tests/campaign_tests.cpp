@@ -372,9 +372,9 @@ SCENARIO("Once Luxor is free or dead, five thousand warriors of the Free gather 
         Citadel()->NightStop();
         REQUIRE( corelay->TotalTroops() == before + corelay->Respawn() );
 
-        THEN("Corelay has too few warriors to spare")
+        THEN("a lord of the Free can raise the few there are")
         {
-            REQUIRE_FALSE( CanRaiseMenAt("CH_ARALETH", corelay) );
+            REQUIRE( CanRaiseMenAt("CH_ARALETH", corelay) );
         }
 
         THEN("Morkin can't raise the Free, however many there are")
@@ -420,6 +420,93 @@ SCENARIO("Once Luxor is free or dead, five thousand warriors of the Free gather 
             REQUIRE( CanRaiseMenAt(TMEStep::ch_morkin, corelay) );
         }
     }
+}
+
+SCENARIO("A regiment that is destroyed forms again from the men Boroth's keeps can spare")
+{
+    TMEStep::NewStory();
+    auto maranor = static_cast<citadel_stronghold*>(Keep("SH_CITADEL_MARANOR"));
+    auto lost = GetEntity<mxregiment>("RG_3");
+    REQUIRE( lost->Type() == UT_WARRIORS );
+    lost->Total(0);
+
+    WHEN("night falls")
+    {
+        auto before = maranor->TotalTroops();
+        Citadel()->LordsTurn();
+
+        THEN("it stands at the Dark Citadel at full strength, with men from its garrison")
+        {
+            REQUIRE( lost->Total() == 1200 );
+            REQUIRE( lost->Location() == maranor->Location() );
+            REQUIRE( maranor->TotalTroops() == before - 1200 );
+        }
+    }
+
+    WHEN("every one of them is destroyed, again and again")
+    {
+        u32 raised = 0;
+        for ( int night = 0; night < 5; night++ ) {
+            for ( auto regiment : tme::mx->objRegiments )
+                regiment->Total(0);
+            Citadel()->LordsTurn();
+            for ( auto regiment : tme::mx->objRegiments )
+                raised += regiment->Total();
+        }
+
+        THEN("the Dark Citadel gives no more than half its men, and then there are none")
+        {
+            REQUIRE( maranor->TotalTroops() >= citadel_x::MARANOR_GUARD );
+            REQUIRE( raised == 10016 - maranor->TotalTroops() );
+            for ( auto regiment : tme::mx->objRegiments )
+                REQUIRE( regiment->Total() == 0 );
+        }
+
+        AND_WHEN("a castle of his has a hundred men above what it must keep")
+        {
+            auto castle = Keep("SH_CASTLE_MALGOR");
+            REQUIRE( castle->OccupyingRace() == RA_DARK_FEY );
+            castle->TotalTroops(castle->MinTroops() + 99);
+            Citadel()->LordsTurn();
+            REQUIRE( castle->TotalTroops() == castle->MinTroops() + 99 );
+            castle->TotalTroops(castle->MinTroops() + 100);
+            Citadel()->LordsTurn();
+
+            THEN("one forms there, that strong")
+            {
+                REQUIRE( castle->TotalTroops() == castle->MinTroops() );
+                auto first = tme::mx->objRegiments.First();
+                REQUIRE( first->Total() == 100 );
+                REQUIRE( first->Location() == castle->Location() );
+            }
+        }
+    }
+
+    WHEN("the Dark Citadel is no longer his")
+    {
+        maranor->MakeChangeSides(RA_FREE, GetCharacter(TMEStep::ch_morkin));
+        Citadel()->LordsTurn();
+
+        THEN("nothing forms there")
+        {
+            REQUIRE( lost->Total() == 0 );
+        }
+    }
+}
+
+SCENARIO("A lord sent to destroy a regiment has done it when it falls, though its number forms again")
+{
+    TMEStep::NewStory();
+    auto lord = static_cast<citadel_character*>(GetCharacter("CH_ARALETH"));
+    auto regiment = GetEntity<mxregiment>("RG_1");
+    lord->Quest(QS_KILL);
+    lord->QuestTarget(mxentity::SafeIdt(regiment));
+    regiment->Total(0);
+
+    Citadel()->LordsTurn();
+
+    REQUIRE( regiment->Total() > 0 );
+    REQUIRE( lord->Quest() != QS_KILL );
 }
 
 SCENARIO("A kingdom borders the kingdoms its own row lists, as the table has it")

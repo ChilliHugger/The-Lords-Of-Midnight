@@ -23,7 +23,9 @@
 #include "configmanager.h"
 #include "shadermanager.h"
 #include "../frontend/language.h"
+#include "../ui/uichoicepopup.h"
 #include <string>
+#include <vector>
 
 #if defined(_USE_VERSION_CHECK_)
     #include "network/HttpClient.h"
@@ -499,12 +501,51 @@ bool moonring::thinkGroup()
     return true;
 }
 
-bool moonring::recruitMen()
+void moonring::menMoved()
+{
+    stories->save();
+    showPage ( MODE_THINK_RECRUITGUARD );
+}
+
+#if defined(_CITADEL_)
+bool moonring::chooseRecruits()
 {
     character& c = TME_CurrentCharacter();
+    std::vector<tme::company_t> recruits;
+    if ( Character_Recruits(c, recruits) < 2 )
+        return false;
+
+    std::vector<uichoice> choices;
+    for ( const auto& company : recruits ) {
+        raceinfo people;
+        TME_GetRaceInfo(people, MAKE_ID(IDT_RACEINFO, company.race));
+        auto text = StringExtensions::Format(TME_GetSystemString(c, SS_RECRUIT_PEOPLE).c_str(),
+                                             (int)company.total, people.soldiersname.c_str());
+        choices.push_back({ text, [this, race = company.race] {
+            character& c = TME_CurrentCharacter();
+            if ( Character_ChooseRecruits(c, race) && Character_RecruitMen(c) )
+                menMoved();
+        }});
+    }
+
+    auto popup = uichoicepopup::create(panels->currentPanel(), TME_GetSystemString(c, SS_RECRUIT_CHOOSE), choices);
+    if ( popup == nullptr )
+        return false;
+
+    popup->Show();
+    return true;
+}
+#endif
+
+bool moonring::recruitMen()
+{
+#if defined(_CITADEL_)
+    if ( chooseRecruits() )
+        return true;
+#endif
+    character& c = TME_CurrentCharacter();
     if ( Character_RecruitMen(c) ) {
-        stories->save();
-        showPage ( MODE_THINK_RECRUITGUARD );
+        menMoved();
         return true;
     }
     return false;
@@ -514,8 +555,7 @@ bool moonring::postMen()
 {
     character& c = TME_CurrentCharacter();
     if ( Character_PostMen(c) ) {
-        stories->save();
-        showPage ( MODE_THINK_RECRUITGUARD );
+        menMoved();
         return true;
     }
     return false;

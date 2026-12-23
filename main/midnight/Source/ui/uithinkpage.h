@@ -71,6 +71,10 @@ protected:
     std::string checkFightAvailable();
     
     void recruitPostOptions ( stronghold& s );
+#if defined(_CITADEL_)
+    void repeatWhileHeld ( ax::ui::Button* button );
+    void moveMoreMen ( ax::ui::Button* button );
+#endif
     
 protected:
     mxid                id;
@@ -90,6 +94,7 @@ protected:
     ScrollView*         scrollView;
     Layer*              safeArea;
     WidgetClickCallback clickCallback;
+    bool                menMoved{false};
     
 public:
     moonring*           mr;

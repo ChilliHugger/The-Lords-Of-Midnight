@@ -765,6 +765,9 @@ using namespace chilli::types;
             SS_FREE_MUSTER,
             SS_DUNGEON,
             SS_DUNGEON_PREP,
+            SS_GARRISON,
+            SS_RECRUIT_CHOOSE,
+            SS_RECRUIT_PEOPLE,
 
             SS_MAX_STRINGS = 255
         };
@@ -1255,6 +1258,11 @@ namespace tme {
         u32                 max_age;    // days before it is forgotten
     } memory_item_t;
 
+    typedef struct company_t {
+        mxrace_t            race;
+        u32                 total;
+    } company_t;
+
     // mxgridref
     class mxgridref : public loc_t
     {
@@ -1311,12 +1319,13 @@ constexpr u32 BaseSaveGameVersion = 18;
 // Periodically before public release, reset(remove) any CITADEL save game version checks
 // because they will be aligned with base.
 // After release, we will revert to a single version.
-constexpr u32 SAVEGAMEVERSION = BaseSaveGameVersion+0;
+constexpr u32 SAVEGAMEVERSION = BaseSaveGameVersion+1;
+constexpr u32 SAVEGAMEVERSION_GARRISONS = 19;
 #else
 constexpr u32 SAVEGAMEVERSION = BaseSaveGameVersion;
 #endif
 
-#define SAVEGAMEVERSION_MEMORY  SAVEGAMEVERSION
+#define SAVEGAMEVERSION_MEMORY  18
 
 #define TME_MAGIC_NO            ID_4CC('T','M','E','!')
 

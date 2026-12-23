@@ -236,6 +236,11 @@ static const citadel_kingdom_t* KingdomOf ( mxrace_t people )
     return nullptr;
 }
 
+bool citadel_x::HasKingdom ( mxrace_t people ) const
+{
+    return KingdomOf(people) != nullptr;
+}
+
 static bool KingdomsBorder ( mxrace_t a, mxrace_t b )
 {
     auto kingdom = KingdomOf(a);
@@ -678,6 +683,38 @@ void citadel_x::LordsTurn ( void )
             processor->Process(lord);
         }
     }
+    Reinforce();    // after the lords, who must first find a regiment they were sent to kill is gone
+}
+
+//
+// The design's "from these strongholds he will draw reinforcements for his army of conquest".
+//
+void citadel_x::Reinforce ()
+{
+    if ( BorothFallen() )
+        return;
+
+    FOR_EACH_REGIMENT(regiment) {
+        CONTINUE_IF( regiment->Race() != RA_ENEMY || regiment->Total() > 0 );
+
+        citadel_stronghold* muster = nullptr;
+        FOR_EACH_STRONGHOLD(stronghold) {
+            auto keep = static_cast<citadel_stronghold*>(stronghold);
+            CONTINUE_IF( keep->OccupyingRace() != RA_ENEMY || !mx->gamemap->IsLocOnMap(keep->Location()) );
+            if ( keep->Spare() >= SMALLEST_ARMY && ( muster == nullptr || keep->Spare() > muster->Spare() ) )
+                muster = keep;
+        }
+        if ( muster == nullptr )
+            return;
+
+        auto strength = regiment->Type() == UT_RIDERS ? RIDERS : WARRIORS;
+        regiment->Total(muster->Remove(RA_ENEMY, muster->Type(), std::min(muster->Spare(), strength)));
+        regiment->Location(muster->Location());
+        regiment->LastLocation(muster->Location());
+        regiment->Orders(OD_WANDER);
+        regiment->TargetId(IDT_NONE);
+        regiment->Delay(1);
+    }
 }
 
 COMMAND( OnCharQuest )
@@ -736,7 +773,28 @@ COMMAND( OnCharExitDungeon )
     return CitadelLord(character)->Cmd_ExitDungeon();
 }
 
+COMMAND( OnCharRecruits )
+{
+    auto& recruits = *static_cast<std::vector<company_t>*>(argv[0].vPtr);
+    CONVERT_CHARACTER_ID( argv[1].vId, character );
+    CONVERT_STRONGHOLD_ID( argv[2].vId, stronghold );
+    recruits = static_cast<citadel_stronghold*>(stronghold)->RecruitsFor(CitadelLord(character));
+    argv[0] = (s32)recruits.size();
+    return MX_OK;
+}
+
+COMMAND( OnCharChooseRecruits )
+{
+    CONVERT_CHARACTER_ID( argv[0].vId, character );
+    CONVERT_STRONGHOLD_ID( argv[1].vId, stronghold );
+    auto ok = CitadelLord(character)->ChooseRecruits(static_cast<citadel_stronghold*>(stronghold), (mxrace_t)argv[2].vSInt32);
+    argv[0] = (s32)0;
+    return ok ? MX_OK : MX_FAILED;
+}
+
 static mxcommand_t citadel_commands[] = {
+    { "RECRUITS",       3,  OnCharRecruits,         { variant::vptr, arguments::character, arguments::stronghold } },
+    { "CHOOSERECRUITS", 3,  OnCharChooseRecruits,   { arguments::character, arguments::stronghold, variant::vnumber } },
     { "ENTERDUNGEON",   1,  OnCharEnterDungeon, { arguments::character } },
     { "EXITDUNGEON",    1,  OnCharExitDungeon,  { arguments::character } },
     { "QUEST",          3,  OnCharQuest,        { arguments::character, variant::vnumber, variant::vid } },
